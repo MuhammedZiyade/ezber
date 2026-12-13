@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>İlk Harf Ezberleme · Ezber Arenası</title>
+<meta name="theme-color" content="#f6f7fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<!-- PDF & DOCX İstemci Tarafı Okuma Kütüphaneleri -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+/* ================= 1. TEMA ================= */
+:root{
+  --bg:#f6f7fb; --glass:rgba(255,255,255,.72);
+  --surface:#ffffff; --surface-2:#f6f8fc;
+  --border:rgba(15,23,42,.08); --border-2:rgba(15,23,42,.15);
+  --text:#0f172a; --text-2:#48566b; --muted:#8a97ab;
+  --accent:#5b5bd6; --accent-2:#8b5cf6; --accent-soft:rgba(91,91,214,.09);
+  --first:#e11d48; --first-soft:rgba(225,29,72,.09); --first-border:rgba(225,29,72,.32);
+  --ok:#059669; --ok-soft:rgba(5,150,105,.10); --ok-border:rgba(5,150,105,.30);
+  --gold:#f59e0b;
+  --tip-bg:#0f172a; --tip-fg:#ffffff; --tip-first:#fb7185;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  --shadow:0 1px 2px rgba(15,23,42,.05), 0 18px 40px -24px rgba(15,23,42,.35);
+  --shadow-lg:0 30px 70px -30px rgba(15,23,42,.45);
+}
+[data-theme="dark"]{
+  --bg:#080b13; --glass:rgba(11,16,28,.74);
+  --surface:#0e1524; --surface-2:#121b2d;
+  --border:rgba(148,163,184,.13); --border-2:rgba(148,163,184,.26);
+  --text:#e8eefb; --text-2:#aab8cf; --muted:#7b8aa3;
+  --accent:#818cf8; --accent-2:#a78bfa; --accent-soft:rgba(129,140,248,.14);
+  --first:#fb7185; --first-soft:rgba(251,113,133,.13); --first-border:rgba(251,113,133,.35);
+  --ok:#34d399; --ok-soft:rgba(52,211,153,.13); --ok-border:rgba(52,211,153,.32);
+  --gold:#fbbf24;
+  --tip-bg:#e8eefb; --tip-fg:#0f172a; --tip-first:#e11d48;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 24px 50px -26px rgba(0,0,0,.85);
+  --shadow-lg:0 40px 80px -30px rgba(0,0,0,.9);
+}
+
+/* ================= 2. TEMEL ================= */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; overflow-x:hidden;
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased;
+  transition:background .45s ease, color .45s ease;
+}
+h1,h2,h3,h4{margin:0;font-family:'Sora','Inter',sans-serif;letter-spacing:-.02em}
+p{margin:0}
+button{font-family:inherit}
+.is-hidden{display:none !important}
+kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;
+  background:var(--surface-2);border:1px solid var(--border-2);border-bottom-width:2px;color:var(--text-2)}
+
+/* ================= 3. ARKA PLAN ================= */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;display:block;border-radius:50%;filter:blur(76px);opacity:.55;will-change:transform}
+.aurora i:nth-child(1){width:420px;height:420px;left:-130px;top:-120px;background:#fda4af;animation:float1 24s ease-in-out infinite}
+.aurora i:nth-child(2){width:380px;height:380px;right:-110px;top:90px;background:#a5b4fc;animation:float2 28s ease-in-out infinite}
+.aurora i:nth-child(3){width:360px;height:360px;left:34%;bottom:-160px;background:#fcd34d;animation:float3 32s ease-in-out infinite}
+[data-theme="dark"] .aurora i{opacity:.2}
+
+/* ================= 4. ÜST BAR ================= */
+.topbar{position:sticky;top:0;z-index:30;background:var(--glass);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1060px;margin:0 auto;padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;background:none;border:0;cursor:pointer;padding:4px;border-radius:14px;text-align:left;color:var(--text)}
+.brand:hover{background:var(--accent-soft)}
+.logo{width:42px;height:42px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;
+  font-family:'Sora',sans-serif;font-weight:800;font-size:20px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 14px 26px -14px var(--accent);animation:logoPop .7s cubic-bezier(.22,1,.36,1) both}
+.brand h1{font-size:16px;font-weight:800;white-space:nowrap}
+.brand h1 span{color:var(--accent)}
+.brand p{font-size:11.5px;color:var(--muted);margin-top:2px}
+.brand p b{color:var(--text-2)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);
+  font-size:13px;font-weight:700;color:var(--text-2)}
+.pill b{color:var(--text);font-weight:800}
+.icon-btn{width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text-2);font-size:15px;cursor:pointer;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s,color .2s}
+.icon-btn:hover{transform:translateY(-2px);border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn.armed{width:auto;padding:0 10px;font-size:12px;font-weight:700;
+  background:var(--first-soft);border-color:var(--first);color:var(--first)}
+
+/* ================= 5. YERLEŞİM ================= */
+.wrap{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:20px 16px 90px;
+  display:flex;flex-direction:column;gap:16px}
+.view{animation:viewIn .45s cubic-bezier(.22,1,.36,1) both}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  box-shadow:var(--shadow);transition:background .45s,border-color .45s}
+
+/* ================= 6. BUTONLAR ================= */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 16px;border-radius:13px;border:1px solid transparent;
+  font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;background:transparent;color:var(--text);
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .25s,color .2s,border-color .2s}
+.btn:active{transform:scale(.96)}
+.btn-sm{padding:8px 12px;font-size:12.5px;border-radius:11px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+  box-shadow:0 14px 28px -16px var(--accent)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 36px -16px var(--accent)}
+.btn-soft{background:var(--surface);border-color:var(--border);color:var(--text-2);box-shadow:var(--shadow-sm)}
+.btn-soft:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.btn-ghost{color:var(--muted)}
+.btn-ghost:hover{color:var(--first);background:var(--first-soft)}
+.btn.danger{color:var(--first);border-color:var(--first-border);background:var(--first-soft)}
+
+/* ================= 7. ANA MENÜ: HERO ================= */
+.hero{position:relative;overflow:hidden;padding:22px;display:flex;align-items:center;
+  justify-content:space-between;gap:20px;flex-wrap:wrap}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 140% at 0% 0%,var(--accent-soft),transparent 60%),
+             radial-gradient(90% 120% at 100% 0%,rgba(139,92,246,.16),transparent 55%)}
+.hero-main{flex:1 1 320px;min-width:0;position:relative;z-index:1}
+.hero-eyebrow{font-size:10.5px;letter-spacing:.18em;font-weight:800;color:var(--accent)}
+.hero-title{font-size:clamp(20px,3.4vw,28px);font-weight:800;margin:6px 0 4px}
+.hero-sub{font-size:13px;color:var(--text-2)}
+.hero-sub b{color:var(--text);font-weight:800}
+.xp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:11.5px;font-weight:700;color:var(--muted);margin-top:16px;max-width:430px}
+.xp-row b{color:var(--accent)}
+.xpbar{position:relative;height:12px;border-radius:999px;background:var(--surface-2);
+  border:1px solid var(--border);overflow:hidden;margin-top:6px;max-width:430px}
+.xpbar-fill{height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .8s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
+.xpbar-fill::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:translateX(-100%);animation:shimmer 2.4s ease-in-out infinite}
+.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.hero-ring{position:relative;width:118px;height:118px;flex:0 0 auto;margin:0 auto}
+.hero-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hero-ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.hr-bg{stroke:var(--border-2)}
+.hr-fg{stroke:var(--accent);stroke-dasharray:276.46;stroke-dashoffset:276.46;
+  transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)}
+.hero-ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.hero-ring-label span{font-family:'Sora',sans-serif;font-size:30px;font-weight:800;line-height:1;color:var(--text)}
+.hero-ring-label small{font-size:9px;letter-spacing:.14em;font-weight:800;color:var(--muted)}
+
+/* ================= 8. BÖLÜM KARTLARI & BOŞ DURUM ================= */
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-head h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.count-badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent)}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
+.level-card{position:relative;overflow:hidden;text-align:left;padding:16px;border-radius:18px;
+  border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow-sm);
+  cursor:pointer;color:var(--text);animation:wordIn .45s cubic-bezier(.22,1,.36,1) both;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,border-color .2s}
+.level-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(90% 110% at 100% 0%,var(--accent-soft),transparent 62%)}
+.level-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--accent)}
+.level-card:hover::after{opacity:1}
+.level-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.level-emoji{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;
+  background:var(--surface-2);border:1px solid var(--border)}
+.level-stars{font-size:13px;letter-spacing:2px;color:var(--border-2)}
+.level-stars .on{color:var(--gold);text-shadow:0 0 12px rgba(245,158,11,.45)}
+.level-card h4{font-size:14.5px;font-weight:800;margin:12px 0 3px;line-height:1.3}
+.level-card p{font-size:11.5px;color:var(--muted);font-weight:600}
+.level-bar{height:6px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);
+  overflow:hidden;margin:12px 0 10px}
+.level-bar i{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .6s cubic-bezier(.22,1,.36,1)}
+.level-play{font-size:12px;font-weight:800;color:var(--accent);display:inline-flex;align-items:center;gap:5px}
+.level-card.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border-style:dashed;border-color:var(--border-2);background:transparent;box-shadow:none;min-height:180px;color:var(--muted);font-size:13px;font-weight:700}
+.level-card.add:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px)}
+.level-card.add .add-plus{font-size:26px;font-weight:400;line-height:1}
+.menu-note{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 10px}
+
+/* Boş Durum Kartı */
+.empty-state{grid-column:1 / -1;padding:34px 22px;text-align:center;border-radius:20px;
+  border:1.5px dashed var(--border-2);background:var(--surface);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  animation:viewIn .45s cubic-bezier(.22,1,.36,1) both}
+.empty-icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:28px;
+  background:var(--accent-soft);color:var(--accent);margin-bottom:2px}
+.empty-state h4{font-size:17px;font-weight:800;color:var(--text)}
+.empty-state p{font-size:13px;color:var(--text-2);max-width:460px;line-height:1.55}
+.empty-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* ================= 9. SEKMELER & ARAÇ ÇUBUĞU ================= */
+.tabs-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
+.tab{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:12px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text-2);
+  font-size:13px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-sm);
+  animation:wordIn .35s cubic-bezier(.22,1,.36,1) both;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s,color .2s}
+.tab:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent;
+  box-shadow:0 10px 20px -12px var(--accent)}
+.tab-count{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;
+  background:var(--surface-2);color:var(--muted)}
+.tab.active .tab-count{background:rgba(255,255,255,.22);color:#fff}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px}
+.seg{position:relative;display:inline-flex;padding:4px;border-radius:15px;background:var(--surface-2);border:1px solid var(--border)}
+.seg::before{content:"";position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);
+  border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 10px 20px -12px var(--accent);transition:transform .4s cubic-bezier(.34,1.4,.5,1)}
+.seg[data-mode="memorize"]::before{transform:translateX(100%)}
+.seg-btn{position:relative;z-index:1;flex:1 1 0;padding:8px 14px;border:0;border-radius:11px;
+  background:transparent;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;
+  transition:color .25s;white-space:nowrap}
+.seg-btn.active{color:#fff}
+.toolbar-toggles{display:flex;gap:8px;flex-wrap:wrap}
+.chip-toggle{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;
+  border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),color .2s,border-color .2s,background .2s}
+.chip-toggle:hover{transform:translateY(-1px)}
+.chip-toggle .dot{width:8px;height:8px;border-radius:50%;background:var(--border-2);transition:all .25s}
+.chip-toggle.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.chip-toggle.on .dot{background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* ================= 10. SONUÇ KARTI ================= */
+.banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:18px;
+  border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);
+  animation:bannerIn .5s cubic-bezier(.22,1,.36,1) both}
+.banner.ok{background:var(--ok-soft);border-color:var(--ok-border)}
+.banner.warn{background:var(--first-soft);border-color:var(--first-border)}
+.banner-icon{width:48px;height:48px;flex:0 0 auto;border-radius:15px;display:grid;place-items:center;
+  font-weight:800;font-size:15px;color:#fff;animation:iconPop .5s cubic-bezier(.34,1.56,.64,1) both}
+.banner.ok .banner-icon{background:var(--ok)}
+.banner.warn .banner-icon{background:var(--first);font-size:14px}
+.banner-text{flex:1 1 200px;min-width:0}
+.banner-text h3{font-size:15px;font-weight:800}
+.banner-text p{font-size:13px;color:var(--text-2);margin-top:3px}
+.banner-actions{display:flex;gap:8px;flex-wrap:wrap}
+.xp-gain{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;
+  color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-left:6px}
+
+/* ================= 11. ÇALIŞMA KARTI ================= */
+.study{padding:18px}
+.study-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.study-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.dot-accent{width:10px;height:10px;border-radius:50%;background:var(--first);
+  box-shadow:0 0 0 4px var(--first-soft);animation:pulseDot 2.4s ease-in-out infinite}
+.study-title h2{font-size:17px;font-weight:800}
+.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);border:1px solid transparent}
+.badge-ok{background:var(--ok-soft);color:var(--ok)}
+.study-tools{display:flex;gap:6px}
+.progress-row{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.progress{flex:1 1 auto;height:8px;border-radius:999px;background:var(--surface-2);
+  border:1px solid var(--border);overflow:hidden}
+.progress-bar{height:100%;width:0;border-radius:999px;position:relative;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .55s cubic-bezier(.22,1,.36,1)}
+.progress-bar::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
+  transform:translateX(-100%);animation:shimmer 2.4s ease-in-out infinite}
+.progress-label{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.progress-label b{color:var(--accent);font-weight:800}
+
+/* ================= 12. KELİMELER ================= */
+.words{display:flex;flex-wrap:wrap;gap:9px 7px;align-items:flex-start;padding:14px 2px 4px;
+  font-size:clamp(15px,2.3vw,19px);line-height:1.7;user-select:none;-webkit-user-select:none}
+.word-cell{display:flex;flex-direction:column;align-items:flex-start;
+  animation:wordIn .45s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
+.word-wrap{display:inline-flex;align-items:baseline;padding:2px 8px 3px;border-radius:10px;
+  border-bottom:2px solid var(--border-2);background:rgba(148,163,184,.07);cursor:text;
+  transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+.word-wrap:hover{background:var(--accent-soft)}
+.word-wrap:focus-within{background:var(--accent-soft);border-bottom-color:var(--accent);
+  box-shadow:0 8px 18px -10px var(--accent);transform:translateY(-2px)}
+.word-first{color:var(--first);font-weight:800;user-select:none;letter-spacing:.01em}
+.word-first.masked{color:var(--muted);opacity:.45;font-weight:600}
+.word-input{background:transparent;border:0;outline:0;padding:0;margin:0;font:inherit;font-weight:600;
+  color:var(--text);caret-color:var(--first);text-transform:lowercase;letter-spacing:.01em;
+  user-select:text;-webkit-user-select:text}
+.word-hint{font-size:11px;font-weight:700;color:var(--ok);padding:3px 7px 0;animation:fadeIn .3s ease both}
+.word-slot{display:inline-flex;align-items:center;padding:2px 9px 3px;border-radius:10px;
+  border-bottom:2px solid var(--border-2);background:rgba(148,163,184,.07);
+  color:var(--first);font-weight:800;cursor:pointer;outline:none;
+  transition:background .2s,border-color .2s,transform .2s}
+.word-slot:focus{background:var(--accent-soft);border-bottom-color:var(--accent);transform:translateY(-2px)}
+.word-wrap.word-correct{background:var(--ok-soft);border-bottom-color:var(--ok)}
+.word-wrap.word-wrong{background:var(--first-soft);border-bottom-color:var(--first)}
+.word-slot.word-correct{background:var(--ok-soft);border-bottom-color:var(--ok)}
+.word-wrap.pop{animation:pop .42s cubic-bezier(.34,1.56,.64,1)}
+.word-wrap.shake{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
+.word-wrap.forgiven{animation:forgiveFlash .6s ease}
+
+/* ================= 13. OKUMA MODU ================= */
+.read{padding:14px 2px 4px}
+.read-text{display:flex;flex-wrap:wrap;gap:2px 4px;line-height:1.9;font-size:clamp(16px,2.4vw,20px)}
+.read-word{display:inline-block;padding:1px 5px;border-radius:8px;cursor:pointer;
+  animation:wordIn .4s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms);
+  transition:background .2s,transform .2s}
+.read-word:hover{background:var(--accent-soft);transform:translateY(-1px)}
+.read-word b{color:var(--first);font-weight:800}
+.read-word span{color:var(--text);font-weight:500}
+
+/* ================= 14. İPUCU BALONU ================= */
+.word-tip{position:fixed;z-index:75;padding:8px 13px;border-radius:12px;
+  background:var(--tip-bg);color:var(--tip-fg);font-size:16px;font-weight:700;letter-spacing:.02em;
+  box-shadow:var(--shadow-lg);pointer-events:none;opacity:0;transform:translateY(6px) scale(.95);
+  transition:opacity .18s ease,transform .24s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+.word-tip.show{opacity:1;transform:translateY(0) scale(1)}
+.word-tip b{color:var(--tip-first)}
+.word-tip em{display:block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;
+  opacity:.55;margin-bottom:2px}
+
+/* ================= 15. ALT BAR ================= */
+.footer-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.hints{font-size:11.5px;color:var(--muted);line-height:1.9}
+.footer-actions{display:flex;gap:10px;margin-left:auto}
+.study-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.crumb{font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+
+/* ================= 16. MODAL & DOSYA YÜKLEME ALANI ================= */
+.overlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;
+  background:rgba(8,11,19,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  animation:fadeIn .22s ease both}
+.modal{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--surface);
+  border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow-lg);padding:22px;
+  animation:modalIn .42s cubic-bezier(.22,1,.36,1) both}
+.modal-wide{max-width:720px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal-head h3{font-size:17px;font-weight:800}
+.modal-sub{font-size:12px;color:var(--muted);margin:-6px 0 14px}
+.field-label{display:block;font-size:12px;font-weight:700;color:var(--text-2);margin:12px 0 6px}
+.field{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border-2);
+  background:var(--surface-2);color:var(--text);font-family:inherit;font-size:14px;outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s}
+.field:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px var(--accent-soft)}
+textarea.field{resize:vertical;line-height:1.65;min-height:140px}
+.modal-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-size:11.5px;color:var(--muted);margin-top:8px}
+.modal-meta b{color:var(--accent);font-weight:800}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+
+/* Dosya Aktarma Dropzone */
+.dropzone{display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:15px;
+  border:1.5px dashed var(--border-2);background:var(--surface-2);cursor:pointer;
+  transition:border-color .2s,background .2s,transform .18s}
+.dropzone:hover,.dropzone.dragover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+.dropzone.loading{pointer-events:none;opacity:.75}
+.dropzone-ico{width:40px;height:40px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;
+  font-size:19px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.dropzone-body{flex:1 1 auto;min-width:0}
+.dropzone-body b{display:block;font-size:13px;font-weight:800;color:var(--text)}
+.dropzone-body small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.dropzone-badges{display:flex;gap:4px;flex:0 0 auto}
+.ext-tag{font-size:10px;font-weight:800;padding:3px 7px;border-radius:7px;
+  background:var(--surface);border:1px solid var(--border-2);color:var(--accent)}
+
+/* ================= 17. AYARLAR ================= */
+.setting-row{display:flex;align-items:center;gap:13px;padding:12px;border-radius:14px;
+  border:1px solid var(--border);background:var(--surface-2);margin-bottom:8px;cursor:pointer;
+  transition:background .2s,border-color .2s,transform .15s}
+.setting-row:hover{border-color:var(--accent);transform:translateX(2px)}
+.setting-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:var(--accent-soft);font-size:17px;flex:0 0 auto}
+.setting-txt{flex:1 1 auto;min-width:0}
+.setting-txt b{display:block;font-size:13.5px;font-weight:800}
+.setting-txt small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.switch{position:relative;width:46px;height:26px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--border-2);flex:0 0 auto;transition:background .25s,border-color .25s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+[data-theme="dark"] .switch::after{background:#cbd5e1}
+.switch.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent}
+.switch.on::after{transform:translateX(20px)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.stat-tile{padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+.stat-tile span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.stat-tile b{display:block;font-size:19px;font-weight:800;margin-top:4px;color:var(--text)}
+
+/* ================= 18. KÜTÜPHANE ================= */
+.library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.lib-card{padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--surface-2);
+  display:flex;flex-direction:column;gap:8px;transition:transform .2s,border-color .2s,background .2s}
+.lib-card:hover{transform:translateY(-3px);border-color:var(--accent);background:var(--surface)}
+.lib-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lib-ico{font-size:22px}
+.lib-tag{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.lib-card h4{font-size:13px;font-weight:800;line-height:1.3}
+.lib-card p{font-size:11px;color:var(--muted);font-weight:600}
+.lib-card .btn{width:100%;margin-top:auto}
+.lib-card.added{opacity:.6}
+
+/* ================= 19. LEVEL UP / XP FLOAT / TOAST ================= */
+.levelup{position:fixed;inset:0;z-index:90;display:grid;place-items:center;
+  background:rgba(8,11,19,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  animation:fadeIn .3s ease both;cursor:pointer}
+.levelup-inner{text-align:center;padding:20px;animation:levelPop .7s cubic-bezier(.22,1,.36,1) both}
+.levelup-eyebrow{font-size:11px;letter-spacing:.32em;font-weight:800;color:var(--gold)}
+.levelup-num{font-family:'Sora',sans-serif;font-size:clamp(70px,16vw,120px);font-weight:800;line-height:1;
+  background:linear-gradient(135deg,#fbbf24,#f43f5e);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 20px 40px rgba(244,63,94,.4))}
+.levelup-inner p{color:#fff;font-size:14px;font-weight:600;opacity:.85;margin-top:8px}
+.levelup-sub{font-size:10px;color:rgba(255,255,255,.5);margin-top:14px;letter-spacing:.1em}
+
+.xp-float{position:fixed;z-index:95;pointer-events:none;font-weight:800;font-size:16px;color:var(--accent);
+  text-shadow:0 2px 12px var(--accent-soft);animation:xpFloat 1.2s ease-out both}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:70;
+  display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:14px;
+  background:var(--text);color:var(--bg);font-size:13px;font-weight:700;
+  box-shadow:var(--shadow-lg);animation:toastIn .4s cubic-bezier(.22,1,.36,1) both;
+  max-width:calc(100vw - 32px)}
+
+/* ================= 20. ANİMASYONLAR ================= */
+@keyframes wordIn{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes bannerIn{from{opacity:0;transform:translateY(-12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.13)}100%{transform:scale(1)}}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-3px)}40%,60%{transform:translateX(3px)}}
+@keyframes forgiveFlash{0%{background:var(--ok-soft);box-shadow:0 0 0 0 var(--ok-border)}100%{background:rgba(148,163,184,.07);box-shadow:0 0 0 10px transparent}}
+@keyframes iconPop{from{transform:scale(.5) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes logoPop{from{transform:scale(.6) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes levelPop{from{transform:scale(.6);opacity:0}60%{transform:scale(1.06)}to{transform:scale(1);opacity:1}}
+@keyframes xpFloat{0%{opacity:0;transform:translate(-50%,8px) scale(.9)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-54px) scale(1.06)}}
+@keyframes shimmer{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 4px var(--first-soft)}50%{box-shadow:0 0 0 7px transparent}}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(34px,-44px) scale(1.09)}66%{transform:translate(-22px,26px) scale(.94)}}
+@keyframes float2{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-38px,30px) scale(1.06)}70%{transform:translate(20px,-30px) scale(.96)}}
+@keyframes float3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-30px,-36px) scale(1.12)}}
+
+/* ================= 21. DUYARLI ================= */
+@media (max-width:640px){
+  .brand p{display:none}
+  .topbar .pill.opt{display:none}
+  .hero{padding:18px}
+  .hero-ring{width:92px;height:92px}
+  .hero-ring-label span{font-size:24px}
+  .study{padding:14px}
+  .footer-actions{width:100%}
+  .footer-actions .btn{flex:1}
+  .hints{display:none}
+  .modal{padding:18px}
+  .dropzone-badges{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<!-- Gizli Dosya Seçici -->
+<input type="file" id="file-importer" class="is-hidden"
+  accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+
+<!-- ================= ÜST BAR ================= -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" onclick="goMenu()" title="Ana menü">
+      <div class="logo">Ziyade</div>
+      <div>
+        <h1>İlk Harf <span>Ezberleme</span></h1>
+        <p>Seviye <b id="hdr-level">1</b> · <b id="hdr-xp">0</b> XP</p>
+      </div>
+    </button>
+
+    <div class="topbar-right">
+      <div class="pill" title="Gün serisi">🔥 <b id="hdr-streak">0</b></div>
+      <div class="pill opt" title="Toplam doğruluk">🎯 <b id="hdr-acc">—</b></div>
+      <button class="icon-btn" id="btn-theme" title="Tema" aria-label="Tema">🌙</button>
+      <button class="icon-btn" id="btn-sound" title="Ses" aria-label="Ses">🔊</button>
+      <button class="icon-btn" onclick="openSettings()" title="Ayarlar" aria-label="Ayarlar">⚙️</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= ANA MENÜ ================= -->
+<div id="view-menu" class="view wrap">
+
+  <section class="hero card">
+    <div class="hero-main">
+      <div class="hero-eyebrow">EZBER ARENASI</div>
+      <h2 class="hero-title">Seviye <span id="hero-level">1</span> Ezberci</h2>
+      <p class="hero-sub"><b id="hero-words">0</b> kelime ezberledin · <b id="hero-streak">0 gün</b> seri</p>
+
+      <div class="xp-row">
+        <span>Seviye <b id="xp-level-mini">1</b></span>
+        <span id="xpbar-label">0 / 500 XP</span>
+      </div>
+      <div class="xpbar"><div class="xpbar-fill" id="xpbar-fill"></div></div>
+
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="btn-continue" onclick="continueLast()">+ Yeni metin ekle</button>
+        <button class="btn btn-soft" onclick="triggerFileImport()">📄 Dosyadan Aktar (PDF/DOCX)</button>
+        
+      </div>
+    </div>
+
+    <div class="hero-ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="gradLvl" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5b5bd6"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <circle class="hr-bg" cx="50" cy="50" r="44"/>
+        <circle class="hr-fg" id="lvl-ring-fg" cx="50" cy="50" r="44" stroke="url(#gradLvl)"/>
+      </svg>
+      <div class="hero-ring-label"><span id="lvl-num">1</span><small>SEVİYE</small></div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h3>Bölümler <span class="count-badge" id="sections-count">0</span></h3>
+    
+  </div>
+
+  <div class="level-grid" id="level-grid"></div>
+
+  <p class="menu-note">💡 Bir kelimeyi unuttuğunda üzerine gel — tamamı anında görünür. Türkçe, Almanca, İngilizce tüm metinleri destekler.</p>
+</div>
+
+<!-- ================= ÇALIŞMA EKRANI ================= -->
+<div id="view-study" class="view wrap is-hidden">
+
+  <div class="study-nav">
+    <button class="btn btn-soft btn-sm" onclick="goMenu()">← Ana Menü</button>
+    <span class="crumb" id="crumb">BÖLÜM</span>
+  </div>
+
+  <div class="tabs-row">
+    <div class="tabs" id="tabs-container"></div>
+    <button class="btn btn-soft btn-sm" onclick="openNewSectionModal()">+ Yeni Metin</button>
+  </div>
+
+  <div class="card toolbar">
+    <div class="seg" id="seg-mode" data-mode="memorize">
+      <button class="seg-btn" id="btn-mode-read" onclick="setMode('read')">📖 Önce Oku</button>
+      <button class="seg-btn active" id="btn-mode-memorize" onclick="setMode('memorize')">✍️ Ezberle</button>
+    </div>
+    <div class="toolbar-toggles">
+      <button class="chip-toggle on" id="tgl-auto" onclick="toggleSetting('autoAdvance')"><span class="dot"></span>Otomatik geçiş</button>
+      <button class="chip-toggle" id="tgl-hard" onclick="toggleSetting('hideFirst')"><span class="dot"></span>Zor mod</button>
+      <button class="chip-toggle on" id="tgl-hint" onclick="toggleSetting('hoverHint')"><span class="dot"></span>İpucu</button>
+    </div>
+  </div>
+
+  <div class="banner is-hidden" id="result-banner">
+    <div class="banner-icon" id="result-icon">✓</div>
+    <div class="banner-text">
+      <h3 id="result-title"></h3>
+      <p id="result-subtitle"></p>
+    </div>
+    <div class="banner-actions">
+      <button class="btn btn-soft btn-sm is-hidden" id="btn-focus-wrong" onclick="focusFirstWrong()">İlk yanlışa git</button>
+      <button class="btn btn-soft btn-sm is-hidden" id="btn-clear-wrong" onclick="clearWrongOnly()">Yanlışları temizle</button>
+      <button class="btn btn-soft btn-sm is-hidden" id="btn-toggle-hints" onclick="toggleShowAnswers()"><span id="hint-btn-text">Doğruları göster</span></button>
+    </div>
+  </div>
+
+  <section class="card study">
+    <div class="study-head">
+      <div class="study-title">
+        <span class="dot-accent"></span>
+        <h2 id="section-heading">Bölüm</h2>
+        <span class="badge" id="mode-badge">Ezber modu</span>
+        <span class="badge badge-ok" id="best-badge">En iyi: —</span>
+      </div>
+      <div class="study-tools">
+        <button class="icon-btn" onclick="openEditCurrentModal()" title="Metni düzenle" aria-label="Metni düzenle">✏️</button>
+        <button class="icon-btn" id="btn-delete" onclick="deleteSection()" title="Bölümü sil" aria-label="Bölümü sil">🗑️</button>
+      </div>
+    </div>
+
+    <div class="progress-row">
+      <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+      <div class="progress-label"><b id="progress-filled">0</b> / <span id="progress-total">0</span> kelime</div>
+    </div>
+
+    <div id="memorize-container" class="words"></div>
+    <div id="read-container" class="read is-hidden"></div>
+  </section>
+
+  <div class="footer-bar">
+    <div class="hints">
+      <p><kbd>Boşluk</kbd> sonraki · <kbd>Backspace</kbd> önceki · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> kontrol et</p>
+    </div>
+    <div class="footer-actions">
+      <button class="btn btn-ghost" onclick="resetSection()">↺ Temizle</button>
+      <button class="btn btn-primary" onclick="checkAnswers()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        Kontrol Et
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= METİN MODALI ================= -->
+<div class="overlay is-hidden" id="text-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">Yeni Bölüm Ekle</h3>
+      <button class="icon-btn" onclick="closeModal()" aria-label="Kapat">✕</button>
+    </div>
+
+    <!-- PDF / DOCX / TXT Yükleme Alanı -->
+    <div class="dropzone" id="modal-dropzone" role="button" tabindex="0" aria-label="PDF veya DOCX dosyası yükle">
+      <div class="dropzone-ico" id="dropzone-ico">📄</div>
+      <div class="dropzone-body">
+        <b id="dropzone-title">Dosyadan metin aktar</b>
+        <small id="dropzone-sub">Tıkla veya dosyayı buraya sürükle</small>
+      </div>
+      <div class="dropzone-badges">
+        <span class="ext-tag">.PDF</span>
+        <span class="ext-tag">.DOCX</span>
+        <span class="ext-tag">.TXT</span>
+      </div>
+    </div>
+
+    <label class="field-label" for="modal-section-name">Bölüm başlığı</label>
+    <input id="modal-section-name" class="field" type="text" placeholder="Örn: Almanca Metin 1, Biyoloji Notları veya Şiir">
+
+    <label class="field-label" for="modal-section-text">Ezberlenecek metin</label>
+    <textarea id="modal-section-text" class="field" rows="7" placeholder="Metni buraya yapıştır veya yukarıdan PDF / DOCX dosyası seç..."></textarea>
+
+    <div class="modal-meta">
+      <span id="modal-word-count"><b>0</b> kelime</span>
+      <span>Noktalama otomatik silinir · küçük harfe çevrilir</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">İptal</button>
+      <button class="btn btn-primary" onclick="saveModalSection()">Kaydet ve Başla</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= AYARLAR ================= -->
+<div class="overlay is-hidden" id="settings-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>⚙️ Ayarlar</h3>
+      <button class="icon-btn" onclick="closeSettings()" aria-label="Kapat">✕</button>
+    </div>
+    <div id="settings-list"></div>
+
+    <div class="modal-head" style="margin-top:20px;margin-bottom:10px"><h3 style="font-size:14px">📊 İstatistikler</h3></div>
+    <div class="stats-grid">
+      <div class="stat-tile"><span>Toplam XP</span><b id="st-xp">0</b></div>
+      <div class="stat-tile"><span>Seviye</span><b id="st-level">1</b></div>
+      <div class="stat-tile"><span>Doğru kelime</span><b id="st-words">0</b></div>
+      <div class="stat-tile"><span>Doğruluk</span><b id="st-acc">—</b></div>
+      <div class="stat-tile"><span>Gün serisi</span><b id="st-streak">0</b></div>
+      <div class="stat-tile"><span>Bölüm</span><b id="st-sections">0</b></div>
+    </div>
+
+    <div class="modal-actions" style="justify-content:space-between">
+      <button class="btn btn-ghost" id="btn-reset-all" onclick="resetAll()">Tüm verileri sıfırla</button>
+      <button class="btn btn-primary" onclick="closeSettings()">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= KÜTÜPHANE ================= -->
+<div class="overlay is-hidden" id="library-modal">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3>📚 Kütüphane</h3>
+      <button class="icon-btn" onclick="closeLibrary()" aria-label="Kapat">✕</button>
+    </div>
+    <p class="modal-sub">Hazır ders paketleri — tek tıkla bölümlerine ekle.</p>
+    <div class="library-grid" id="library-grid"></div>
+  </div>
+</div>
+
+<!-- ================= LEVEL UP ================= -->
+<div class="levelup is-hidden" id="levelup" onclick="document.getElementById('levelup').classList.add('is-hidden')">
+  <div class="levelup-inner">
+    <div class="levelup-eyebrow">SEVİYE ATLADIN</div>
+    <div class="levelup-num" id="levelup-num">2</div>
+    <p>Harika gidiyorsun, ezberci!</p>
+    <div class="levelup-sub">Kapatmak için dokun</div>
+  </div>
+</div>
+
+<!-- ================= İPUCU & TOAST ================= -->
+<div class="word-tip is-hidden" id="word-tip"><em>UNUTTUN MU?</em><b></b><span></span></div>
+
+<div class="toast is-hidden" id="toast-box" role="status" aria-live="polite">
+  <span id="toast-icon">✓</span><span id="toast-message"></span>
+</div>
+
+<script>
+/* PDF.js Worker Yapılandırması */
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+/* =====================================================================
+   1) HAZIR KÜTÜPHANE PAKETLERİ (İsteğe bağlı eklenir)
+   ===================================================================== */
+const LIBRARY = [
+  {
+    id:'kurtulus', title:'Kurtuluş Savaşı', icon:'🏛️', tag:'Tarih',
+    text:`Mondros Mütarekesi'nin imzalanmasıyla Osmanlı Devleti fiilen sona ermiş, Anadolu'da işgaller başlamıştır. Mustafa Kemal 19 Mayıs 1919'da Samsun'a çıkarak millî mücadelenin ateşini yakmıştır. Amasya Genelgesi'nde milletin istiklalini yine milletin azim ve kararı kurtaracaktır denilerek ulusal egemenliğe vurgu yapılmıştır. Erzurum ve Sivas Kongrelerinde millî birlik sağlanmış, Misakımillî ile sınırlar çizilmiştir. TBMM 23 Nisan 1920'de açılmış ve yeni Türk devletinin temelleri atılmıştır. Doğu cephesinde Ermenilerle Gümrü Antlaşması, güneyde Fransızlarla Ankara Antlaşması imzalanmıştır. Batı cephesinde I. İnönü ve II. İnönü zaferleri kazanılmış, Kütahya Eskişehir yenilgisinin ardından Sakarya Zaferi ile savunma savaşı sona ermiştir. Büyük Taarruz'un ardından 9 Eylül 1922'de İzmir kurtarılmış, Mudanya Mütarekesi ve Lozan Antlaşması ile savaş diplomasi masasında sona ermiştir.`
+  },
+  {
+    id:'ilkeler', title:'Atatürk İlkeleri', icon:'📜', tag:'Tarih',
+    text:`Cumhuriyetçilik ulusal egemenlik ilkesidir ve ulusun kendini yönetmesini temel alır. Milliyetçilik dilde birlik ve ortak ülkü çerçevesinde millet bütünlüğünü savunur, ırkçılığa dayanmaz. Halkçılık kanun önünde eşitliği ve ayrıcalıkların kaldırılmasını ifade eder. Devletçilik özel sektörün yetersiz kaldığı yatırımları devletin üstlenmesidir. Laiklik din ve devlet işlerinin ayrılması, vicdan özgürlüğü ve akla dayalı eğitim anlamına gelir. İnkılapçılık çağdaş uygarlık düzeyine ulaşmak için sürekli yenilenmeyi öngörür. Bu altı ilke 1937 yılında anayasaya girerek devletin temel nitelikleri hâline gelmiştir. İlkelerin ortak amacı tam bağımsızlık ve çağdaşlaşmadır.`
+  },
+  {
+    id:'inkilaplar', title:'İnkılaplar', icon:'🔄', tag:'Tarih',
+    text:`Siyasi alanda saltanat kaldırılmış, cumhuriyet ilan edilmiş ve halifelik sona erdirilmiştir. Hukuk alanında Medeni Kanun kabul edilmiş, kadınlara seçme ve seçilme hakkı tanınmıştır. Eğitimde Tevhid-i Tedrisat Kanunu ile okullar birleştirilmiş, harf inkılabı ve üniversite reformu yapılmıştır. Toplumsal alanda şapka ve kıyafet düzenlemesi, soyadı kanunu, tekke ve zaviyelerin kapatılması, takvim saat ve ölçü birimlerinin değiştirilmesi gerçekleşmiştir. Ekonomide aşar vergisi kaldırılmış, Teşvik-i Sanayi Kanunu çıkarılmış ve karma ekonomi uygulanmıştır. Sağlık alanında numune hastaneleri açılmış, verem ve sıtma ile mücadele başlatılmıştır. Bütün bu inkılapların ortak amacı Türkiye'yi çağdaş uygarlık düzeyinin üzerine çıkarmaktır.`
+  },
+  {
+    id:'osmanli', title:'Osmanlı Dağılma Dönemi', icon:'🕰️', tag:'Tarih',
+    text:`XIX. yüzyılda Osmanlı Devleti milliyetçilik akımları ve Sanayi Devrimi'nin etkisiyle dağılma sürecine girmiştir. Sırp ve Yunan isyanları ile Mısır meselesi devletin gücünü sarsmıştır. Tanzimat Fermanı hukuk devleti yolunda önemli bir adım olmuş, Islahat Fermanı ve Kanun-i Esasi ile meşruti yönetime geçilmiştir. Berlin Antlaşması'ndan sonra büyük toprak kayıpları yaşanmış, II. Abdülhamit döneminde denge politikası izlenmiştir. Trablusgarp ve Balkan Savaşlarıyla devlet neredeyse tüm Avrupa topraklarını yitirmiştir. I. Dünya Savaşı'na girmesiyle birlikte dağılma hızlanmış, Mondros Mütarekesi işgallere zemin hazırlamıştır. Bu dönemde Osmanlıcılık, İslamcılık ve Türkçülük gibi akımlar çözüm yolu olarak öne sürülmüştür.`
+  },
+  {
+    id:'ddunya', title:'I. Dünya Savaşı', icon:'🌍', tag:'Tarih',
+    text:`Sanayi Devrimi'nin ham madde ve pazar ihtiyacı, sömürgecilik yarışı, milliyetçilik akımları ve silahlanma yarışı I. Dünya Savaşı'nın başlıca nedenleridir. Avrupa devletleri İtilaf ve İttifak olmak üzere iki bloka ayrılmıştır. Saraybosna'da Avusturya Macaristan veliahdının öldürülmesi savaşı başlatmıştır. Osmanlı Devleti Almanya'nın yanında savaşa girmiş, Çanakkale'de İtilaf donanmasını durdurarak savaşın seyrini değiştirmiştir. Kafkas, Irak, Suriye ve Galiçya cephelerinde savaşan Osmanlı en çok Kafkasya'da kayıp vermiştir. Bolşevik İhtilali ile Rusya savaştan çekilmiş, ABD'nin savaşa girmesiyle denge değişmiştir. Wilson İlkeleri ve Paris Konferansı sonrası imzalanan Versay Antlaşması yeni bir dünya düzeni kurmuş, Osmanlı için Mondros ve Sevr dayatılmıştır.`
+  },
+  {
+    id:'ilkturkl', title:'İlk Türk Devletleri', icon:'🐎', tag:'Tarih',
+    text:`Asya Hun Devleti bilinen ilk Türk devletidir ve en güçlü dönemini Mete Han zamanında yaşamıştır. Göktürkler Orta Asya'da kurulan ilk devlet adını taşıyan Türk devletidir ve Orhun Yazıtları bu dönemden kalmıştır. Uygurlar yerleşik hayata geçen ilk Türk topluluğu olarak matbaa ve kâğıdı kullanmıştır. Karahanlılar İslamiyet'i kabul eden ilk Türk devletidir ve Türkçeyi resmî dil ilan etmiştir. Gazneliler Hindistan'a yaptıkları seferlerle İslamiyet'i yaymıştır. Büyük Selçuklu Devleti Dandanakan Savaşı ile kurulmuş, Tuğrul Bey Bağdat Seferi ile halifeyi korumuştur. Malazgirt Savaşı Anadolu'nun kapılarını Türklere açmış, Miryokefalon Savaşı ise Anadolu'nun Türk yurdu olduğunu kesinleştirmiştir. Kösedağ yenilgisi Anadolu Selçuklu Devleti'nin dağılmasını hızlandırmıştır.`
+  },
+  {
+    id:'cografya', title:'Türkiye Coğrafyası', icon:'🗺️', tag:'Coğrafya',
+    text:`Türkiye Asya ve Avrupa kıtalarında toprakları bulunan bir ülkedir ve matematik konumu nedeniyle dört mevsim belirgin yaşanır. Yer şekilleri genel olarak dağlık ve engebelidir, ortalama yükselti fazladır. Kuzeyde Karadeniz Dağları, güneyde Toroslar uzanır, iç kesimlerde platolar yer alır. En yüksek noktası Ağrı Dağı'dır, en büyük gölü Van Gölü'dür. Akarsuların yatak eğimleri fazla olduğu için hidroelektrik potansiyeli yüksektir. İklim çeşitliliği tarım ürünlerini çoğaltır; Akdeniz iklimi kıyılarda, karasal iklim iç kesimlerde görülür. Nüfus kıyı ovalarında ve sanayi bölgelerinde yoğunlaşmıştır. Deprem kuşağında yer aldığı için yerleşim planlamasında yer bilimleri verileri belirleyicidir.`
+  },
+  {
+    id:'dis politika', title:'Cumhuriyet Dönemi Dış Politika', icon:'🤝', tag:'Tarih',
+    text:`Lozan Antlaşması yeni Türk devletinin uluslararası alanda tanınmasını sağlamıştır. Musul meselesi İngiltere ile anlaşmazlık yaratmış ve 1926 Ankara Antlaşması ile çözülmüştür. 1930 Ankara Antlaşması Türkiye ile Yunanistan arasında dostluk kurmuş, Balkan Antantı bölgesel güvenliği güçlendirmiştir. Montrö Boğazlar Sözleşmesi ile Boğazlar üzerinde tam egemenlik sağlanmıştır. Hatay 1939'da Türkiye'ye katılmıştır. II. Dünya Savaşı'nda Türkiye aktif tarafsızlık politikası izlemiş ve savaş dışı kalmayı başarmıştır. Savaş sonrasında Birleşmiş Milletler'e üye olunmuş, Sovyet tehdidine karşı NATO'ya girilmiştir. 1960 sonrası Kıbrıs meselesi dış politikanın merkezine yerleşmiş, 1974 Barış Harekâtı ile adada dengeler değişmiştir.`
+  }
+];
+
+/* =====================================================================
+   2) SABİTLER & AYARLAR
+   ===================================================================== */
+const LS_KEY = 'ilkHarfEzber.v4';
+const XP_PER_LEVEL = 500;
+const XP_PER_WORD = 10;
+const XP_PERFECT = 60;
+const RING_C = 2 * Math.PI * 44;
+
+const SETTING_DEFS = [
+  { key:'forgiveFirst', icon:'🎯', title:'İlk harf toleransı', desc:'Kırmızı harfi yanlışlıkla tekrar yazarsan otomatik düzeltilir' },
+  { key:'hoverHint',    icon:'💡', title:'Üzerine gelince göster', desc:'Unuttuğun kelimenin üzerine gelince tamamı görünür' },
+  { key:'autoAdvance',  icon:'⚡', title:'Otomatik geçiş', desc:'Kelime tamamlanınca imleç sonraki kutuya atlar' },
+  { key:'hideFirst',    icon:'🔥', title:'Zor mod', desc:'İlk harf gizlenir, kelimenin tamamını yazarsın' },
+  { key:'sound',        icon:'🔊', title:'Ses efektleri', desc:'Doğru, yanlış ve zafer sesleri' }
+];
+
+/* =====================================================================
+   3) DURUM
+   ===================================================================== */
+let sections = [];
+let activeSectionId = null;
+let currentMode = 'memorize';
+let isChecked = false;
+let showCorrectHints = false;
+let modalMode = 'new';
+let view = 'menu';
+let settings = { theme:'light', sound:true, autoAdvance:true, hideFirst:false, forgiveFirst:true, hoverHint:true };
+let profile = { xp:0, streak:0, lastDay:null, attempts:0, correct:0, wordsDone:0, plays:0 };
+let session = { startedAt:null };
+let saveTimer = null, toastTimer = null, tipTimer = null, idleTimer = null;
+let deleteArmed = false, deleteTimer = null;
+let resetArmed = false, resetTimer = null;
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =====================================================================
+   4) YARDIMCILAR (Türkçe, Almanca, İngilizce vb. tüm Latin harfleri)
+   ===================================================================== */
+function normalizeTextToWords(rawText) {
+  if (!rawText) return [];
+  const lower = rawText.toLocaleLowerCase('tr-TR');
+  const spaced = lower.replace(/[-–—/]/g, ' ');
+  /* Unicode harfler ve rakamlar dışındaki tüm noktalama işaretlerini temizle (ä, ö, ü, ß, ç, ğ, ı, ş, é vb. korunur) */
+  const cleaned = spaced.replace(/[^\p{L}\p{N}\s]/gu, '');
+  return cleaned.split(/\s+/).filter(w => w.length > 0);
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function makeSection(id, title, rawText, icon) {
+  return { id, title, icon: icon || '📖', rawText, words: normalizeTextToWords(rawText), userInputs:{}, best:0, plays:0 };
+}
+function levelOf(xp) { return 1 + Math.floor(xp / XP_PER_LEVEL); }
+function levelProgress(xp) { return xp % XP_PER_LEVEL; }
+
+/* =====================================================================
+   5) KALICILIK
+   ===================================================================== */
+function persist() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        sections: sections.map(s => ({ id:s.id, title:s.title, icon:s.icon, rawText:s.rawText, userInputs:s.userInputs, best:s.best||0, plays:s.plays||0, libId:s.libId })),
+        activeSectionId, settings, profile
+      }));
+    } catch (e) {}
+  }, 300);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d) return false;
+
+    sections = Array.isArray(d.sections) ? d.sections.map(s => ({
+      id: s.id,
+      title: s.title,
+      icon: s.icon || '📖',
+      rawText: s.rawText,
+      words: normalizeTextToWords(s.rawText),
+      userInputs: s.userInputs || {},
+      best: s.best || 0,
+      plays: s.plays || 0,
+      libId: s.libId
+    })) : [];
+
+    activeSectionId = sections.some(s => s.id === d.activeSectionId)
+      ? d.activeSectionId
+      : (sections[0] ? sections[0].id : null);
+
+    if (d.settings) settings = Object.assign(settings, d.settings);
+    if (d.profile) profile = Object.assign(profile, d.profile);
+    return true;
+  } catch (e) { return false; }
+}
+
+/* =====================================================================
+   6) SES
+   ===================================================================== */
+let actx = null;
+function ac() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    actx = new AC();
+  }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function tone(freq, delay, dur, type='sine', vol=.05) {
+  if (!settings.sound) return;
+  const ctx = ac(); if (!ctx) return;
+  const t0 = ctx.currentTime + delay;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.linearRampToValueAtTime(vol, t0 + .014);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(t0); o.stop(t0 + dur + .03);
+}
+function sndWrong(){ tone(190,0,.16,'sawtooth',.035); tone(140,.09,.2,'sawtooth',.03); }
+function sndWin(){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.09,.34,'triangle',.05)); }
+function sndLevel(){ [392,523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.08,.45,'triangle',.055)); }
+function sndTick(){ tone(880,0,.05,'sine',.02); }
+
+/* =====================================================================
+   7) KONFETİ
+   ===================================================================== */
+const fxCanvas = document.getElementById('fx');
+const fxc = fxCanvas.getContext('2d');
+let particles = [], fxRunning = false;
+
+function resizeFx() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fxCanvas.width = Math.floor(window.innerWidth * dpr);
+  fxCanvas.height = Math.floor(window.innerHeight * dpr);
+  fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function burst(x, y, count=90) {
+  if (reducedMotion) return;
+  const colors = ['#e11d48','#fb7185','#f59e0b','#22d3ee','#8b5cf6','#34d399'];
+  for (let i=0;i<count;i++){
+    const a = Math.random()*Math.PI*2, sp = 2.5+Math.random()*9;
+    particles.push({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-4.5, g:.22+Math.random()*.12,
+      w:4+Math.random()*6, h:7+Math.random()*9, rot:Math.random()*Math.PI,
+      vr:(Math.random()-.5)*.32, color:colors[i%colors.length], life:1 });
+  }
+  if (!fxRunning) { fxRunning = true; requestAnimationFrame(tickFx); }
+}
+function tickFx() {
+  fxc.clearRect(0,0,window.innerWidth,window.innerHeight);
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) {
+    p.vy += p.g; p.vx *= .995; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .008;
+    fxc.save(); fxc.globalAlpha = Math.max(p.life,0);
+    fxc.translate(p.x,p.y); fxc.rotate(p.rot);
+    fxc.fillStyle = p.color; fxc.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    fxc.restore();
+  }
+  if (particles.length) requestAnimationFrame(tickFx);
+  else { fxRunning = false; fxc.clearRect(0,0,window.innerWidth,window.innerHeight); }
+}
+
+/* =====================================================================
+   8) TOAST / TEMA
+   ===================================================================== */
+function showToast(msg, icon='✓') {
+  const box = document.getElementById('toast-box');
+  document.getElementById('toast-message').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  box.classList.remove('is-hidden');
+  box.style.animation='none'; void box.offsetWidth; box.style.animation='';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>box.classList.add('is-hidden'), 2800);
+}
+
+function applyTheme(t) {
+  settings.theme = t;
+  document.documentElement.dataset.theme = t;
+  document.getElementById('btn-theme').textContent = t === 'dark' ? '☀️' : '🌙';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#080b13' : '#f6f7fb');
+}
+function toggleTheme(){ applyTheme(settings.theme === 'dark' ? 'light' : 'dark'); persist(); renderSettings(); }
+function updateSoundBtn(){ document.getElementById('btn-sound').textContent = settings.sound ? '🔊' : '🔇'; }
+function toggleSound(){ settings.sound = !settings.sound; updateSoundBtn(); if (settings.sound) sndTick(); persist(); renderSettings(); }
+
+/* =====================================================================
+   9) PROFİL / XP
+   ===================================================================== */
+function renderProfile() {
+  const lvl = levelOf(profile.xp);
+  const prog = levelProgress(profile.xp);
+
+  document.getElementById('hdr-level').textContent = lvl;
+  document.getElementById('hdr-xp').textContent = profile.xp;
+  document.getElementById('hdr-streak').textContent = profile.streak || 0;
+  const acc = profile.attempts ? Math.round(profile.correct / profile.attempts * 100) : null;
+  document.getElementById('hdr-acc').textContent = acc === null ? '—' : acc + '%';
+
+  const hl = document.getElementById('hero-level');
+  if (hl) {
+    hl.textContent = lvl;
+    document.getElementById('xp-level-mini').textContent = lvl;
+    document.getElementById('xpbar-fill').style.width = (prog / XP_PER_LEVEL * 100) + '%';
+    document.getElementById('xpbar-label').textContent = prog + ' / ' + XP_PER_LEVEL + ' XP';
+    document.getElementById('hero-words').textContent = profile.wordsDone || 0;
+    document.getElementById('hero-streak').textContent = (profile.streak || 0) + ' gün';
+    document.getElementById('lvl-num').textContent = lvl;
+    document.getElementById('lvl-ring-fg').style.strokeDashoffset = RING_C * (1 - prog / XP_PER_LEVEL);
+  }
+}
+
+function addXp(amount, anchor) {
+  const before = levelOf(profile.xp);
+  profile.xp += amount;
+  const after = levelOf(profile.xp);
+  persist();
+  renderProfile();
+  floatXp(amount, anchor);
+  if (after > before) setTimeout(()=>levelUp(after), 420);
+}
+
+function floatXp(amount, anchor) {
+  const el = document.createElement('div');
+  el.className = 'xp-float';
+  el.textContent = '+' + amount + ' XP';
+  document.body.appendChild(el);
+  const r = (anchor || document.querySelector('.hero') || document.body).getBoundingClientRect();
+  el.style.left = Math.max(60, Math.min(window.innerWidth - 60, r.left + r.width / 2)) + 'px';
+  el.style.top = (r.top + 26) + 'px';
+  setTimeout(()=>el.remove(), 1300);
+}
+
+function levelUp(lvl) {
+  const el = document.getElementById('levelup');
+  document.getElementById('levelup-num').textContent = lvl;
+  el.classList.remove('is-hidden');
+  sndLevel();
+  burst(window.innerWidth/2, window.innerHeight*0.42, 130);
+  setTimeout(()=>burst(window.innerWidth*0.25, window.innerHeight*0.5, 55), 200);
+  setTimeout(()=>burst(window.innerWidth*0.75, window.innerHeight*0.5, 55), 340);
+  setTimeout(()=>el.classList.add('is-hidden'), 3000);
+}
+
+function bumpStreak() {
+  const today = new Date().toDateString();
+  if (profile.lastDay === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  profile.streak = (profile.lastDay === yesterday) ? (profile.streak || 0) + 1 : 1;
+  profile.lastDay = today;
+}
+
+function updateStats() {
+  renderProfile();
+  if (!document.getElementById('st-xp')) return;
+  document.getElementById('st-xp').textContent = profile.xp;
+  document.getElementById('st-level').textContent = levelOf(profile.xp);
+  document.getElementById('st-words').textContent = profile.wordsDone || 0;
+  const acc = profile.attempts ? Math.round(profile.correct / profile.attempts * 100) : null;
+  document.getElementById('st-acc').textContent = acc === null ? '—' : acc + '%';
+  document.getElementById('st-streak').textContent = profile.streak || 0;
+  document.getElementById('st-sections').textContent = sections.length;
+}
+
+/* =====================================================================
+   10) GÖRÜNÜM GEÇİŞİ
+   ===================================================================== */
+function showView(name) {
+  view = name;
+  const m = document.getElementById('view-menu');
+  const s = document.getElementById('view-study');
+  m.classList.toggle('is-hidden', name !== 'menu');
+  s.classList.toggle('is-hidden', name !== 'study');
+  const active = name === 'menu' ? m : s;
+  active.style.animation = 'none'; void active.offsetWidth; active.style.animation = '';
+  window.scrollTo({ top:0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  if (name === 'menu') renderMenu();
+  persist();
+}
+
+function goMenu() { showView('menu'); }
+
+function openSection(id) {
+  if (!sections.length) { openNewSectionModal(); return; }
+  if (!sections.some(s => s.id === id)) id = sections[0].id;
+  activeSectionId = id;
+  isChecked = false;
+  showCorrectHints = false;
+  session.startedAt = null;
+  document.getElementById('result-banner').classList.add('is-hidden');
+  showView('study');
+  renderTabs();
+  renderActiveSection();
+}
+
+function continueLast() {
+  if (!sections.length) {
+    openNewSectionModal();
+    return;
+  }
+  const id = sections.some(s => s.id === activeSectionId) ? activeSectionId : sections[0].id;
+  openSection(id);
+}
+
+/* =====================================================================
+   11) ANA MENÜ
+   ===================================================================== */
+function starMarkup(best) {
+  const n = best >= 100 ? 3 : best >= 85 ? 2 : best >= 60 ? 1 : 0;
+  let out = '';
+  for (let i = 0; i < 3; i++) out += i < n ? '<span class="on">★</span>' : '★';
+  return out;
+}
+
+function renderMenu() {
+  renderProfile();
+
+  /* Ana aksiyon butonunu bölüm varlığına göre güncelle */
+  const btnCont = document.getElementById('btn-continue');
+  if (btnCont) {
+    btnCont.textContent = sections.length ? '▶ Kaldığın yerden devam' : '+ Yeni metin ekle';
+  }
+
+  const grid = document.getElementById('level-grid');
+  grid.innerHTML = '';
+
+  if (sections.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = `
+      <div class="empty-icon">✍️</div>
+      <h4>Henüz ezberlenecek metin yok</h4>
+      <p>Kendi ders notunu yapıştırabilir, <b>PDF</b> veya <b>DOCX</b> belgeni yükleyebilir ya da hazır kütüphane paketlerinden seçim yapabilirsin.</p>
+      <div class="empty-actions">
+        <button class="btn btn-primary" onclick="openNewSectionModal()">+ Metin Yaz / Yapıştır</button>
+        <button class="btn btn-soft" onclick="triggerFileImport()">📄 PDF veya DOCX Yükle</button>
+      </div>
+    `;
+    grid.appendChild(empty);
+    document.getElementById('sections-count').textContent = '0';
+    return;
+  }
+
+  sections.forEach((sec, i) => {
+    const card = document.createElement('button');
+    card.className = 'level-card';
+    card.style.animationDelay = (i * 45) + 'ms';
+    card.innerHTML = `
+      <div class="level-top">
+        <span class="level-emoji">${sec.icon || '📖'}</span>
+        <span class="level-stars">${starMarkup(sec.best || 0)}</span>
+      </div>
+      <h4>${escapeHtml(sec.title)}</h4>
+      <p>${sec.words.length} kelime · ${sec.best ? 'En iyi %' + sec.best : 'Henüz oynanmadı'}</p>
+      <div class="level-bar"><i style="width:${Math.min(sec.best || 0, 100)}%"></i></div>
+      <span class="level-play">${sec.best >= 100 ? 'Tekrar oyna' : 'Oyna'} →</span>
+    `;
+    card.onclick = () => openSection(sec.id);
+    grid.appendChild(card);
+  });
+
+  const add = document.createElement('button');
+  add.className = 'level-card add';
+  add.innerHTML = '<div class="add-plus">+</div><span>Yeni metin / dosya ekle</span>';
+  add.onclick = () => openNewSectionModal();
+  grid.appendChild(add);
+
+  document.getElementById('sections-count').textContent = sections.length;
+}
+
+/* =====================================================================
+   12) ÇALIŞMA EKRANI
+   ===================================================================== */
+function getActiveSection() {
+  if (!sections.length) return null;
+  return sections.find(s => s.id === activeSectionId) || sections[0];
+}
+
+function renderTabs() {
+  const c = document.getElementById('tabs-container');
+  c.innerHTML = '';
+  sections.forEach((sec, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (sec.id === activeSectionId ? ' active' : '');
+    b.style.animationDelay = (i * 35) + 'ms';
+    b.innerHTML = `<span>${escapeHtml(sec.title)}</span><span class="tab-count">${sec.words.length}</span>`;
+    b.onclick = () => switchSection(sec.id);
+    c.appendChild(b);
+  });
+}
+
+function switchSection(id) {
+  if (id === activeSectionId) return;
+  activeSectionId = id;
+  isChecked = false;
+  showCorrectHints = false;
+  session.startedAt = null;
+  document.getElementById('result-banner').classList.add('is-hidden');
+  renderTabs();
+  renderActiveSection();
+  persist();
+}
+
+function renderActiveSection() {
+  const sec = getActiveSection();
+  if (!sec) {
+    document.getElementById('memorize-container').innerHTML = '';
+    document.getElementById('read-container').innerHTML = '';
+    updateProgress();
+    updateBestBadge();
+    return;
+  }
+
+  document.getElementById('section-heading').textContent = sec.title;
+  document.getElementById('crumb').textContent = sec.title.toLocaleUpperCase('tr-TR');
+  document.getElementById('mode-badge').textContent =
+    currentMode === 'read' ? 'Okuma modu' : (settings.hideFirst ? 'Zor mod · ilk harf gizli' : 'Ezber modu');
+
+  const mem = document.getElementById('memorize-container');
+  const rd = document.getElementById('read-container');
+
+  if (currentMode === 'read') {
+    mem.classList.add('is-hidden');
+    rd.classList.remove('is-hidden');
+    renderReadView(sec, rd);
+  } else {
+    rd.classList.add('is-hidden');
+    mem.classList.remove('is-hidden');
+    renderMemorizeView(sec, mem);
+  }
+
+  updateProgress();
+  updateBestBadge();
+}
+
+function renderReadView(sec, container) {
+  container.innerHTML = '';
+  const p = document.createElement('p');
+  p.className = 'read-text';
+  sec.words.forEach((word, i) => {
+    const s = document.createElement('span');
+    s.className = 'read-word';
+    s.style.setProperty('--d', Math.min(i * 6, 300) + 'ms');
+    s.innerHTML = `<b>${escapeHtml(word.charAt(0))}</b><span>${escapeHtml(word.slice(1))}</span>`;
+    s.title = 'Bu kelimeyi ezber modunda aç';
+    s.onclick = () => { setMode('memorize'); setTimeout(()=>focusWordAt(i), 90); };
+    p.appendChild(s);
+  });
+  container.appendChild(p);
+}
+
+function sizeInput(input, word, hideFirst) {
+  const base = hideFirst ? word.length : Math.max(word.length - 1, 1);
+  const len = Math.max(base, input.value.length, 2);
+  input.style.width = (len + .7) + 'ch';
+}
+
+function renderMemorizeView(sec, container) {
+  container.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  const hideFirst = settings.hideFirst;
+
+  sec.words.forEach((word, index) => {
+    const cell = document.createElement('div');
+    cell.className = 'word-cell';
+    cell.style.setProperty('--d', Math.min(index * 8, 320) + 'ms');
+
+    /* Tek harfli kelime (normal modda) */
+    if (!hideFirst && word.length === 1) {
+      const slot = document.createElement('span');
+      slot.className = 'word-slot';
+      slot.tabIndex = 0;
+      slot.dataset.index = index;
+      slot.textContent = word;
+      slot.title = 'Tek harfli kelime · boşlukla geç';
+      slot.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'Tab') { e.preventDefault(); focusWordAt(index + 1); }
+        else if (e.key === 'Backspace' || e.key === 'ArrowLeft') { e.preventDefault(); focusWordAt(index - 1); }
+        else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) { e.preventDefault(); focusWordAt(index + 1); }
+      });
+      if (settings.hoverHint) attachHoverHint(slot, word);
+      if (isChecked) slot.classList.add('word-correct');
+      cell.appendChild(slot);
+      frag.appendChild(cell);
+      return;
+    }
+
+    /* Kelime kutusu */
+    const wrap = document.createElement('span');
+    wrap.id = 'word-wrap-' + index;
+    wrap.className = 'word-wrap';
+    wrap.dataset.index = index;
+
+    const first = document.createElement('span');
+    first.className = 'word-first' + (hideFirst ? ' masked' : '');
+    first.textContent = hideFirst ? '·' : word.charAt(0);
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'word-input-' + index;
+    input.dataset.index = index;
+    input.value = sec.userInputs[index] || '';
+    input.autocomplete = 'off';
+    input.autocorrect = 'off';
+    input.autocapitalize = 'off';
+    input.spellcheck = false;
+    input.setAttribute('enterkeyhint', 'next');
+    input.setAttribute('aria-label', `kelime ${index + 1}`);
+    input.className = 'word-input';
+    sizeInput(input, word, hideFirst);
+
+    wrap.addEventListener('click', () => input.focus());
+    input.addEventListener('focus', () => {
+      maybeScrollIntoView(input);
+      if (settings.hoverHint) {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => { if (!input.value) showWordTip(wrap, word); }, 1700);
+      }
+    });
+    input.addEventListener('blur', () => { clearTimeout(idleTimer); hideWordTip(); });
+
+    /* --- YAZMA --- */
+    input.addEventListener('input', (e) => {
+      clearTimeout(idleTimer);
+      hideWordTip();
+
+      let val = e.target.value.toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]/gu, '');
+
+      /* İLK HARF TOLERANSI: kırmızı harf tekrar yazıldıysa otomatik atılır */
+      if (settings.forgiveFirst && !hideFirst && val.length > 0 && val.charAt(0) === word.charAt(0)) {
+        const rest = val.slice(1);
+        if (rest.length === 0 || word.slice(1).startsWith(rest)) {
+          val = rest;
+          wrap.classList.add('forgiven');
+          setTimeout(() => wrap.classList.remove('forgiven'), 620);
+        }
+      }
+
+      e.target.value = val;
+      sec.userInputs[index] = val;
+      sizeInput(input, word, hideFirst);
+
+      wrap.classList.remove('word-correct', 'word-wrong');
+      startTimer();
+      updateProgress();
+      if (showCorrectHints) updateHintVisibility();
+      persist();
+
+      const targetLen = hideFirst ? word.length : word.length - 1;
+      if (settings.autoAdvance && val.length > 0 && val.length >= targetLen) {
+        setTimeout(() => { if (document.activeElement === input) focusWordAt(index + 1); }, 90);
+      }
+    });
+
+    /* --- KLAVYE --- */
+    input.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); focusWordAt(index + 1); }
+      else if (e.key === 'Tab') { e.preventDefault(); focusWordAt(index + (e.shiftKey ? -1 : 1)); }
+      else if (e.key === 'Backspace' && input.value === '') { e.preventDefault(); focusWordAt(index - 1, true); }
+      else if (e.key === 'ArrowLeft' && input.selectionStart === 0 && input.selectionEnd === 0) { e.preventDefault(); focusWordAt(index - 1, true); }
+      else if (e.key === 'ArrowRight' && input.selectionStart === input.value.length) { e.preventDefault(); focusWordAt(index + 1); }
+      else if (e.key === 'Escape') { input.blur(); }
+    });
+
+    wrap.appendChild(first);
+    wrap.appendChild(input);
+
+    const hint = document.createElement('span');
+    hint.id = 'word-hint-' + index;
+    hint.className = 'word-hint is-hidden';
+    hint.textContent = word;
+
+    if (settings.hoverHint) attachHoverHint(wrap, word);
+
+    cell.appendChild(wrap);
+    cell.appendChild(hint);
+    frag.appendChild(cell);
+  });
+
+  container.appendChild(frag);
+  if (isChecked) applyCheckStyles(false);
+  updateHintVisibility();
+}
+
+function maybeScrollIntoView(el) {
+  const r = el.getBoundingClientRect();
+  if (r.top < 150 || r.bottom > window.innerHeight - 80) {
+    el.scrollIntoView({ block:'center', behavior: reducedMotion ? 'auto' : 'smooth' });
+  }
+}
+
+function focusWordAt(targetIndex, caretEnd = false) {
+  const sec = getActiveSection();
+  if (!sec || targetIndex < 0 || targetIndex >= sec.words.length) return;
+  const input = document.getElementById('word-input-' + targetIndex);
+  if (input) {
+    input.focus();
+    if (caretEnd) { const l = input.value.length; input.setSelectionRange(l, l); }
+    return;
+  }
+  const slot = document.querySelector(`.word-slot[data-index="${targetIndex}"]`);
+  if (slot) slot.focus();
+}
+
+/* =====================================================================
+   13) İPUCU BALONU
+   ===================================================================== */
+function attachHoverHint(el, word) {
+  el.addEventListener('mouseenter', () => { clearTimeout(tipTimer); tipTimer = setTimeout(() => showWordTip(el, word), 330); });
+  el.addEventListener('mouseleave', () => { clearTimeout(tipTimer); hideWordTip(); });
+  el.addEventListener('touchstart', () => { clearTimeout(tipTimer); tipTimer = setTimeout(() => showWordTip(el, word), 430); }, { passive:true });
+  el.addEventListener('touchend', () => { clearTimeout(tipTimer); hideWordTip(); }, { passive:true });
+  el.addEventListener('touchcancel', () => { clearTimeout(tipTimer); hideWordTip(); }, { passive:true });
+}
+
+function showWordTip(el, word) {
+  const tip = document.getElementById('word-tip');
+  tip.querySelector('b').textContent = word.charAt(0);
+  tip.querySelector('span').textContent = word.slice(1);
+  tip.classList.remove('is-hidden');
+  tip.classList.remove('show');
+
+  const r = el.getBoundingClientRect();
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = r.left + r.width / 2 - tw / 2;
+  left = Math.max(8, Math.min(left, window.innerWidth - tw - 8));
+  let top = r.top - th - 10;
+  if (top < 8) top = r.bottom + 10;
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+
+  requestAnimationFrame(() => tip.classList.add('show'));
+}
+
+function hideWordTip() {
+  const tip = document.getElementById('word-tip');
+  tip.classList.remove('show');
+  setTimeout(() => { if (!tip.classList.contains('show')) tip.classList.add('is-hidden'); }, 180);
+}
+
+/* =====================================================================
+   14) İLERLEME
+   ===================================================================== */
+function updateProgress() {
+  const sec = getActiveSection();
+  if (!sec) {
+    document.getElementById('progress-filled').textContent = '0';
+    document.getElementById('progress-total').textContent = '0';
+    document.getElementById('progress-bar').style.width = '0%';
+    return;
+  }
+  const total = sec.words.length;
+  let filled = 0;
+
+  sec.words.forEach((word, i) => {
+    if (!settings.hideFirst && word.length === 1) filled++;
+    else if ((sec.userInputs[i] || '').length > 0) filled++;
+  });
+
+  const pct = total ? Math.round((filled / total) * 100) : 0;
+  document.getElementById('progress-filled').textContent = filled;
+  document.getElementById('progress-total').textContent = total;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function updateBestBadge() {
+  const sec = getActiveSection();
+  document.getElementById('best-badge').textContent = 'En iyi: ' + (sec && sec.best ? '%' + sec.best : '—');
+}
+
+function startTimer() { if (!session.startedAt) session.startedAt = Date.now(); }
+
+/* =====================================================================
+   15) KONTROL
+   ===================================================================== */
+function isWordCorrect(word, idx) {
+  const sec = getActiveSection();
+  if (!sec) return false;
+  if (!settings.hideFirst && word.length === 1) return true;
+  const val = (sec.userInputs[idx] || '').toLocaleLowerCase('tr-TR').trim();
+  if (settings.hideFirst) return val === word;
+  if (word.charAt(0) + val === word) return true;
+  if (settings.forgiveFirst && val === word) return true;
+  return false;
+}
+
+function applyCheckStyles(animate) {
+  const sec = getActiveSection();
+  if (!sec) return { correct:0, total:0 };
+  let correct = 0, total = 0;
+
+  sec.words.forEach((word, idx) => {
+    total++;
+    const ok = isWordCorrect(word, idx);
+
+    if (!settings.hideFirst && word.length === 1) {
+      if (ok) correct++;
+      const slot = document.querySelector(`.word-slot[data-index="${idx}"]`);
+      if (slot && ok) slot.classList.add('word-correct');
+      return;
+    }
+
+    const wrap = document.getElementById('word-wrap-' + idx);
+    if (!wrap) return;
+    wrap.classList.remove('word-correct','word-wrong','pop','shake');
+
+    if (ok) {
+      correct++;
+      wrap.classList.add('word-correct');
+      if (animate) wrap.classList.add('pop');
+    } else {
+      wrap.classList.add('word-wrong');
+      if (animate) wrap.classList.add('shake');
+    }
+  });
+
+  if (animate) {
+    setTimeout(() => document.querySelectorAll('.word-wrap.pop, .word-wrap.shake')
+      .forEach(el => el.classList.remove('pop','shake')), 650);
+  }
+  return { correct, total };
+}
+
+function checkAnswers() {
+  if (currentMode === 'read') setMode('memorize');
+  const sec = getActiveSection();
+  if (!sec) return;
+
+  isChecked = true;
+  const { correct, total } = applyCheckStyles(true);
+  const wrong = total - correct;
+  const pct = total ? Math.round(correct / total * 100) : 0;
+
+  profile.attempts += total;
+  profile.correct += correct;
+  profile.wordsDone = (profile.wordsDone || 0) + correct;
+  profile.plays = (profile.plays || 0) + 1;
+  bumpStreak();
+
+  sec.best = Math.max(sec.best || 0, pct);
+  sec.plays = (sec.plays || 0) + 1;
+
+  const gained = correct * XP_PER_WORD + (wrong === 0 ? XP_PERFECT : 0);
+
+  renderBanner(correct, total, pct, wrong, gained);
+  updateStats();
+  updateBestBadge();
+  renderTabs();
+  persist();
+
+  if (wrong === 0) {
+    sndWin();
+    const r = document.querySelector('.study').getBoundingClientRect();
+    burst(window.innerWidth/2, Math.max(r.top + 90, 150), 110);
+    setTimeout(()=>burst(window.innerWidth*0.28, Math.max(r.top + 60, 130), 45), 170);
+    setTimeout(()=>burst(window.innerWidth*0.72, Math.max(r.top + 60, 130), 45), 300);
+  } else {
+    sndWrong();
+  }
+
+  addXp(gained, document.querySelector('.study'));
+}
+
+function renderBanner(correct, total, pct, wrong, gained) {
+  const banner = document.getElementById('result-banner');
+  const icon = document.getElementById('result-icon');
+  const title = document.getElementById('result-title');
+  const sub = document.getElementById('result-subtitle');
+  const btnWrong = document.getElementById('btn-focus-wrong');
+  const btnClear = document.getElementById('btn-clear-wrong');
+  const btnHints = document.getElementById('btn-toggle-hints');
+  const sec = getActiveSection();
+
+  banner.classList.remove('is-hidden','ok','warn');
+  banner.style.animation='none'; void banner.offsetWidth; banner.style.animation='';
+
+  let speed = '';
+  if (session.startedAt) {
+    const mins = (Date.now() - session.startedAt) / 60000;
+    if (mins > .08) speed = ' · ' + Math.round(total / mins) + ' kelime/dk';
+  }
+  const xpBadge = `<span class="xp-gain">+${gained} XP</span>`;
+
+  if (wrong === 0) {
+    banner.classList.add('ok');
+    icon.textContent = '✓';
+    title.innerHTML = `Mükemmel! «${escapeHtml(sec.title)}» tamamlandı 🎉 ${xpBadge}`;
+    sub.textContent = `${total} kelimenin tamamı doğru${speed}`;
+    btnWrong.classList.add('is-hidden');
+    btnClear.classList.add('is-hidden');
+    btnHints.classList.add('is-hidden');
+  } else {
+    banner.classList.add('warn');
+    icon.textContent = pct + '%';
+    title.innerHTML = `${correct} / ${total} kelime doğru ${xpBadge}`;
+    sub.textContent = `${wrong} kelime eksik ya da hatalı — kırmızı çizgilileri düzelt${speed}`;
+    btnWrong.classList.remove('is-hidden');
+    btnClear.classList.remove('is-hidden');
+    btnHints.classList.remove('is-hidden');
+  }
+
+  updateHintVisibility();
+  banner.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block:'nearest' });
+}
+
+function focusFirstWrong() {
+  const sec = getActiveSection();
+  if (!sec) return;
+  for (let i = 0; i < sec.words.length; i++) {
+    if (!isWordCorrect(sec.words[i], i)) { focusWordAt(i); return; }
+  }
+  showToast('Yanlış kelime kalmadı 🎉', '✓');
+}
+
+function clearWrongOnly() {
+  const sec = getActiveSection();
+  if (!sec) return;
+  sec.words.forEach((word, idx) => {
+    if (!settings.hideFirst && word.length === 1) return;
+    if (!isWordCorrect(word, idx)) delete sec.userInputs[idx];
+  });
+  isChecked = false;
+  showCorrectHints = false;
+  document.getElementById('result-banner').classList.add('is-hidden');
+  renderActiveSection();
+  persist();
+  focusFirstWrong();
+  showToast('Yanlış kelimeler temizlendi, tekrar dene!', '♻️');
+}
+
+function toggleShowAnswers() { showCorrectHints = !showCorrectHints; updateHintVisibility(); }
+
+function updateHintVisibility() {
+  const sec = getActiveSection();
+  if (!sec) return;
+  const btn = document.getElementById('hint-btn-text');
+  if (btn) btn.textContent = showCorrectHints ? 'Doğruları gizle' : 'Doğruları göster';
+
+  sec.words.forEach((word, idx) => {
+    const hint = document.getElementById('word-hint-' + idx);
+    if (!hint) return;
+    if (showCorrectHints && !isWordCorrect(word, idx)) hint.classList.remove('is-hidden');
+    else hint.classList.add('is-hidden');
+  });
+}
+
+/* =====================================================================
+   16) MOD / AYAR / SIFIRLAMA
+   ===================================================================== */
+function setMode(mode) {
+  if (currentMode === mode) return;
+  currentMode = mode;
+  document.getElementById('seg-mode').dataset.mode = mode;
+  document.getElementById('btn-mode-read').classList.toggle('active', mode === 'read');
+  document.getElementById('btn-mode-memorize').classList.toggle('active', mode === 'memorize');
+  renderActiveSection();
+}
+
+function toggleSetting(key) {
+  settings[key] = !settings[key];
+
+  if (key === 'hideFirst') {
+    const sec = getActiveSection();
+    if (sec) sec.userInputs = {};
+    isChecked = false;
+    session.startedAt = null;
+    document.getElementById('result-banner').classList.add('is-hidden');
+    showToast(settings.hideFirst
+      ? 'Zor mod açık: ilk harf gizlendi, kelimenin tamamını yaz.'
+      : 'Zor mod kapalı: sadece kalan harfleri yaz.', '🎯');
+  }
+  if (key === 'sound') updateSoundBtn();
+  if (key === 'hoverHint' && !settings.hoverHint) hideWordTip();
+
+  renderToggles();
+  if (view === 'study') renderActiveSection();
+  renderSettings();
+  persist();
+}
+
+function renderToggles() {
+  const a = document.getElementById('tgl-auto');
+  const h = document.getElementById('tgl-hard');
+  const i = document.getElementById('tgl-hint');
+  if (a) a.classList.toggle('on', settings.autoAdvance);
+  if (h) h.classList.toggle('on', settings.hideFirst);
+  if (i) i.classList.toggle('on', settings.hoverHint);
+}
+
+function resetSection() {
+  const sec = getActiveSection();
+  if (!sec) return;
+  sec.userInputs = {};
+  isChecked = false;
+  showCorrectHints = false;
+  session.startedAt = null;
+  document.getElementById('result-banner').classList.add('is-hidden');
+  renderActiveSection();
+  persist();
+  focusWordAt(0);
+  showToast(`${sec.title} temizlendi`, '↺');
+}
+
+/* =====================================================================
+   17) PDF / DOCX / TXT DOSYA AKTARMA
+   ===================================================================== */
+function triggerFileImport() {
+  const inp = document.getElementById('file-importer');
+  inp.value = '';
+  inp.click();
+}
+
+function setDropzoneState(loading, titleText, subText) {
+  const dz = document.getElementById('modal-dropzone');
+  const ico = document.getElementById('dropzone-ico');
+  const ttl = document.getElementById('dropzone-title');
+  const sub = document.getElementById('dropzone-sub');
+  dz.classList.toggle('loading', loading);
+  ico.textContent = loading ? '⏳' : '📄';
+  ttl.textContent = titleText || 'Dosyadan metin aktar';
+  sub.textContent = subText || 'Tıkla veya dosyayı buraya sürükle';
+}
+
+async function extractTextFromPdf(arrayBuffer) {
+  if (!window.pdfjsLib) throw new Error('PDF okuyucu yüklenemedi.');
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  const pageTexts = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    const lines = content.items.map(item => item.str).join(' ');
+    pageTexts.push(lines);
+  }
+  return pageTexts.join('\n').replace(/\s+/g, ' ').trim();
+}
+
+async function extractTextFromDocx(arrayBuffer) {
+  if (!window.mammoth) throw new Error('DOCX okuyucu yüklenemedi.');
+  const res = await mammoth.extractRawText({ arrayBuffer });
+  return (res.value || '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function extractTextFromTxt(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || '').trim());
+    reader.onerror = () => reject(new Error('Metin dosyası okunamadı.'));
+    reader.readAsText(file, 'UTF-8');
+  });
+}
+
+async function handleImportedFile(file) {
+  if (!file) return;
+
+  /* Modal kapalıysa aç */
+  const modal = document.getElementById('text-modal');
+  if (modal.classList.contains('is-hidden')) {
+    openNewSectionModal(false);
+  }
+
+  const fileName = file.name || 'Belge';
+  const ext = fileName.split('.').pop().toLocaleLowerCase('tr-TR');
+  const cleanTitle = fileName.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+
+  setDropzoneState(true, 'Dosya okunuyor...', fileName);
+
+  try {
+    let extracted = '';
+    if (ext === 'pdf' || file.type === 'application/pdf') {
+      const buf = await file.arrayBuffer();
+      extracted = await extractTextFromPdf(buf);
+    } else if (ext === 'docx' || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+      const buf = await file.arrayBuffer();
+      extracted = await extractTextFromDocx(buf);
+    } else if (ext === 'txt' || file.type === 'text/plain') {
+      extracted = await extractTextFromTxt(file);
+    } else if (ext === 'doc') {
+      throw new Error('Eski .doc biçimi desteklenmiyor, lütfen .docx veya .pdf olarak kaydet.');
+    } else {
+      throw new Error('Desteklenmeyen dosya türü. Lütfen .pdf, .docx veya .txt seç.');
+    }
+
+    const words = normalizeTextToWords(extracted);
+    if (!words.length) {
+      throw new Error('Dosyada okunabilir metin bulunamadı (taranmış görsel PDF olabilir).');
+    }
+
+    const titleInput = document.getElementById('modal-section-name');
+    const textInput = document.getElementById('modal-section-text');
+
+    if (!titleInput.value.trim() && cleanTitle) {
+      titleInput.value = cleanTitle;
+    }
+    textInput.value = extracted;
+    updateModalWordCount();
+
+    setDropzoneState(false, `✓ ${fileName} aktarıldı`, 'Başka bir dosya seçmek için tıkla veya sürükle');
+    showToast(`«${cleanTitle || fileName}» aktarıldı · ${words.length} kelime`, '📄');
+  } catch (err) {
+    setDropzoneState(false, 'Dosyadan metin aktar', 'Tıkla veya dosyayı buraya sürükle');
+    showToast(err.message || 'Dosya okunurken hata oluştu.', '⚠️');
+  }
+}
+
+/* =====================================================================
+   18) METİN MODALI
+   ===================================================================== */
+function openNewSectionModal(focusInput = true) {
+  modalMode = 'new';
+  document.getElementById('modal-title').textContent = 'Yeni Ezber Bölümü Ekle';
+  document.getElementById('modal-section-name').value = '';
+  document.getElementById('modal-section-text').value = '';
+  setDropzoneState(false);
+  updateModalWordCount();
+  document.getElementById('text-modal').classList.remove('is-hidden');
+  if (focusInput) setTimeout(()=>document.getElementById('modal-section-name').focus(), 60);
+}
+
+function openEditCurrentModal() {
+  const sec = getActiveSection();
+  if (!sec) return;
+  modalMode = 'edit';
+  document.getElementById('modal-title').textContent = `«${sec.title}» metnini düzenle`;
+  document.getElementById('modal-section-name').value = sec.title;
+  document.getElementById('modal-section-text').value = sec.rawText;
+  setDropzoneState(false, 'Dosyadan üzerine yaz', 'Yeni bir .pdf, .docx veya .txt seçebilirsin');
+  updateModalWordCount();
+  document.getElementById('text-modal').classList.remove('is-hidden');
+  setTimeout(()=>document.getElementById('modal-section-text').focus(), 60);
+}
+
+function closeModal() { document.getElementById('text-modal').classList.add('is-hidden'); }
+
+function updateModalWordCount() {
+  const n = normalizeTextToWords(document.getElementById('modal-section-text').value).length;
+  document.getElementById('modal-word-count').innerHTML = `<b>${n}</b> kelime`;
+}
+
+function saveModalSection() {
+  const name = document.getElementById('modal-section-name').value.trim();
+  const text = document.getElementById('modal-section-text').value.trim();
+  if (!name || !text) { showToast('Başlık ve metin alanlarını doldur.', '⚠️'); return; }
+
+  const words = normalizeTextToWords(text);
+  if (!words.length) { showToast('Geçerli kelime bulunamadı.', '⚠️'); return; }
+
+  if (modalMode === 'new') {
+    const id = 'sec-' + Date.now();
+    sections.push(makeSection(id, name, text));
+    activeSectionId = id;
+    showToast(`«${name}» eklendi · ${words.length} kelime`, '✨');
+  } else {
+    const sec = getActiveSection();
+    if (sec) {
+      sec.title = name;
+      sec.rawText = text;
+      sec.words = words;
+      sec.userInputs = {};
+      showToast(`«${name}» güncellendi`, '✓');
+    }
+  }
+
+  isChecked = false;
+  showCorrectHints = false;
+  session.startedAt = null;
+  document.getElementById('result-banner').classList.add('is-hidden');
+
+  closeModal();
+  if (view !== 'study') showView('study');
+  renderTabs();
+  renderActiveSection();
+  persist();
+}
+
+/* =====================================================================
+   19) AYARLAR MODALI
+   ===================================================================== */
+function openSettings() { renderSettings(); document.getElementById('settings-modal').classList.remove('is-hidden'); }
+function closeSettings() { document.getElementById('settings-modal').classList.add('is-hidden'); }
+
+function renderSettings() {
+  const list = document.getElementById('settings-list');
+  if (!list) return;
+  list.innerHTML = '';
+
+  SETTING_DEFS.forEach(def => {
+    const row = document.createElement('div');
+    row.className = 'setting-row';
+    row.innerHTML = `
+      <span class="setting-ico">${def.icon}</span>
+      <span class="setting-txt"><b>${def.title}</b><small>${def.desc}</small></span>
+      <span class="switch ${settings[def.key] ? 'on' : ''}"></span>
+    `;
+    row.onclick = () => toggleSetting(def.key);
+    list.appendChild(row);
+  });
+
+  /* Tema satırı */
+  const themeRow = document.createElement('div');
+  themeRow.className = 'setting-row';
+  themeRow.innerHTML = `
+    <span class="setting-ico">${settings.theme === 'dark' ? '🌙' : '☀️'}</span>
+    <span class="setting-txt"><b>Karanlık mod</b><small>Gece çalışırken gözleri yormaz</small></span>
+    <span class="switch ${settings.theme === 'dark' ? 'on' : ''}"></span>
+  `;
+  themeRow.onclick = toggleTheme;
+  list.appendChild(themeRow);
+
+  updateStats();
+}
+
+/* =====================================================================
+   20) KÜTÜPHANE
+   ===================================================================== */
+function openLibrary() { renderLibrary(); document.getElementById('library-modal').classList.remove('is-hidden'); }
+function closeLibrary() { document.getElementById('library-modal').classList.add('is-hidden'); }
+
+function renderLibrary() {
+  const grid = document.getElementById('library-grid');
+  grid.innerHTML = '';
+
+  LIBRARY.forEach(pack => {
+    const added = sections.some(s => s.libId === pack.id || s.title === pack.title);
+    const card = document.createElement('div');
+    card.className = 'lib-card' + (added ? ' added' : '');
+    card.innerHTML = `
+      <div class="lib-top"><span class="lib-ico">${pack.icon}</span><span class="lib-tag">${pack.tag}</span></div>
+      <h4>${escapeHtml(pack.title)}</h4>
+      <p>${normalizeTextToWords(pack.text).length} kelime</p>
+      <button class="btn btn-sm ${added ? 'btn-soft' : 'btn-primary'}">${added ? '✓ Eklendi' : '+ Ekle'}</button>
+    `;
+    card.querySelector('button').onclick = () => addPack(pack.id);
+    grid.appendChild(card);
+  });
+}
+
+function addPack(id) {
+  const pack = LIBRARY.find(p => p.id === id);
+  if (!pack) return;
+  if (sections.some(s => s.libId === id)) { showToast('Bu paket zaten ekli', 'ℹ️'); return; }
+
+  const sec = makeSection('lib-' + id + '-' + Date.now(), pack.title, pack.text, pack.icon);
+  sec.libId = id;
+  sections.push(sec);
+  if (!activeSectionId) activeSectionId = sec.id;
+
+  persist();
+  renderLibrary();
+  renderMenu();
+  if (view === 'study') { renderTabs(); renderActiveSection(); }
+  showToast(`«${pack.title}» bölümlerine eklendi`, '📚');
+}
+
+/* =====================================================================
+   21) SİLME / SIFIRLAMA
+   ===================================================================== */
+function deleteSection() {
+  const btn = document.getElementById('btn-delete');
+  if (!deleteArmed) {
+    deleteArmed = true;
+    btn.classList.add('armed');
+    btn.textContent = 'Emin misin?';
+    deleteTimer = setTimeout(() => { deleteArmed = false; btn.classList.remove('armed'); btn.textContent = '🗑️'; }, 3000);
+    return;
+  }
+  clearTimeout(deleteTimer);
+  deleteArmed = false;
+  btn.classList.remove('armed');
+  btn.textContent = '🗑️';
+
+  sections = sections.filter(s => s.id !== activeSectionId);
+  activeSectionId = sections[0] ? sections[0].id : null;
+  isChecked = false;
+  session.startedAt = null;
+  document.getElementById('result-banner').classList.add('is-hidden');
+
+  persist();
+  showToast('Bölüm silindi', '🗑️');
+
+  if (sections.length === 0) {
+    showView('menu');
+    return;
+  }
+  renderTabs();
+  renderActiveSection();
+}
+
+function resetAll() {
+  const btn = document.getElementById('btn-reset-all');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? Tekrar bas';
+    btn.classList.add('danger');
+    resetTimer = setTimeout(() => { resetArmed = false; btn.textContent = 'Tüm verileri sıfırla'; btn.classList.remove('danger'); }, 3000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmed = false;
+  try { localStorage.removeItem(LS_KEY); } catch (e) {}
+  location.reload();
+}
+
+/* =====================================================================
+   22) GLOBAL & BAŞLAT
+   ===================================================================== */
+function onGlobalKey(e) {
+  if (e.key === 'Escape') {
+    if (!document.getElementById('text-modal').classList.contains('is-hidden')) { closeModal(); return; }
+    if (!document.getElementById('settings-modal').classList.contains('is-hidden')) { closeSettings(); return; }
+    if (!document.getElementById('library-modal').classList.contains('is-hidden')) { closeLibrary(); return; }
+    if (document.activeElement && document.activeElement.classList.contains('word-input')) document.activeElement.blur();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    if (view === 'study') checkAnswers();
+  }
+}
+
+function setupDropzone() {
+  const dz = document.getElementById('modal-dropzone');
+  const inp = document.getElementById('file-importer');
+
+  dz.addEventListener('click', () => triggerFileImport());
+  dz.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerFileImport(); }
+  });
+
+  ['dragenter', 'dragover'].forEach(evt => {
+    dz.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('dragover'); });
+  });
+  ['dragleave', 'drop'].forEach(evt => {
+    dz.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); dz.classList.remove('dragover'); });
+  });
+  dz.addEventListener('drop', e => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) handleImportedFile(file);
+  });
+
+  inp.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (file) handleImportedFile(file);
+  });
+}
+
+function boot() {
+  /* İlk açılışta tamamen boş başlar; yalnızca kullanıcı daha önce kayıt yaptıysa yüklenir */
+  if (!loadState()) {
+    sections = [];
+    activeSectionId = null;
+  }
+
+  applyTheme(settings.theme || 'light');
+  updateSoundBtn();
+  renderToggles();
+  renderMenu();
+  renderTabs();
+  renderActiveSection();
+  updateStats();
+  showView('menu');
+  setupDropzone();
+
+  resizeFx();
+  window.addEventListener('resize', resizeFx);
+  window.addEventListener('scroll', hideWordTip, { passive:true });
+  document.addEventListener('keydown', onGlobalKey);
+
+  document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+  document.getElementById('btn-sound').addEventListener('click', toggleSound);
+
+  document.getElementById('modal-section-text')
+    .addEventListener('input', updateModalWordCount);
+
+  document.getElementById('text-modal').addEventListener('mousedown', e => {
+    if (e.target.id === 'text-modal') closeModal();
+  });
+  document.getElementById('settings-modal').addEventListener('mousedown', e => {
+    if (e.target.id === 'settings-modal') closeSettings();
+  });
+  document.getElementById('library-modal').addEventListener('mousedown', e => {
+    if (e.target.id === 'library-modal') closeLibrary();
+  });
+}
+
+window.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
